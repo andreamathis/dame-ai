@@ -45,7 +45,7 @@ classDiagram
         +isPlayable() boolean
     }
     class Board {
-        +of(Map) Board
+        +of(Map~Square,Piece~) Board
         +empty() Board
         +initialPosition() Board
         +pieceAt(Square) Optional~Piece~
