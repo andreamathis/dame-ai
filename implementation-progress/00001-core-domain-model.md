@@ -1,5 +1,7 @@
 # Core Domain Model Implementation Plan
 
+**Status: DONE** — all tasks implemented, tested (`./gradlew build` SUCCESSFUL), reviewed per task, and passed a clean final whole-branch review (Ready to merge). Build uses the Gradle 9.6 wrapper + Java 17 toolchain (see build-setup decision below).
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Build the immutable backend domain model for German Dame (Deutsches Damespiel) — board, squares, pieces (men + kings), the two colors, the standard starting position, and the initial game state — with no move logic.
@@ -7,6 +9,8 @@
 **Architecture:** A pure Java domain layer in the `:business` Gradle module with zero framework dependencies. All domain types are immutable (records or final classes with unmodifiable collections). This first increment also bootstraps the Gradle multi-module build (currently the repo has no build files) so the TDD cycle can run.
 
 **Tech Stack:** Java 17 · Gradle (multi-module) · JUnit 5. (Quarkus 3.36 is deferred to later increments that add `:app`/`:rest`; the pure domain module needs no Quarkus.)
+
+> **Build-setup decision (supersedes the 8.10 mandate below):** the Gradle wrapper is pinned to **9.6**, not 8.10. Homebrew made JDK 26 the default `java`, and Gradle 8.10's daemon cannot run on JDK 26. Gradle 9.6 runs on modern JDKs while the Java 17 toolchain still targets Java 17 bytecode — so no machine-specific JDK path needs to be committed. **TODO before adding `:app`:** confirm Quarkus 3.36 supports Gradle 9.x.
 
 ## Global Constraints
 
@@ -53,7 +57,7 @@ Test files mirror each domain class under `business/src/test/java/ai/dame/busine
 - Consumes: nothing.
 - Produces: `enum Color { WHITE, BLACK }` with `Color opponent()`. Used by `Piece`, `Board`, `GameState`.
 
-- [ ] **Step 1: Create the Gradle build files**
+- [x] **Step 1: Create the Gradle build files**
 
 `settings.gradle`:
 ```groovy
@@ -90,13 +94,14 @@ dependencies {
 }
 ```
 
-- [ ] **Step 2: Generate the Gradle wrapper**
+- [x] **Step 2: Generate the Gradle wrapper**
 
-Run: `gradle wrapper --gradle-version 8.10`
-Expected: creates `gradlew`, `gradlew.bat`, and `gradle/wrapper/`.
+Run: `gradle wrapper --gradle-version 9.6`
+Expected: creates `gradlew`, `gradlew.bat`, and `gradle/wrapper/` pinned to Gradle 9.6.
 (If `gradle` is not installed, install it first, e.g. `brew install gradle` or via SDKMAN.)
+Do NOT commit a `gradle.properties` that hardcodes `org.gradle.java.home` — the Java 17 toolchain handles the compile target portably.
 
-- [ ] **Step 3: Write the failing test**
+- [x] **Step 3: Write the failing test**
 
 `business/src/test/java/ai/dame/business/domain/ColorTest.java`:
 ```java
@@ -125,12 +130,12 @@ class ColorTest {
 }
 ```
 
-- [ ] **Step 4: Run the test to verify it fails**
+- [x] **Step 4: Run the test to verify it fails**
 
 Run: `./gradlew :business:test --tests "ai.dame.business.domain.ColorTest"`
 Expected: FAIL — compilation error, `Color` does not exist.
 
-- [ ] **Step 5: Write the minimal implementation**
+- [x] **Step 5: Write the minimal implementation**
 
 `business/src/main/java/ai/dame/business/domain/Color.java`:
 ```java
@@ -152,12 +157,12 @@ public enum Color {
 }
 ```
 
-- [ ] **Step 6: Run the test to verify it passes**
+- [x] **Step 6: Run the test to verify it passes**
 
 Run: `./gradlew :business:test --tests "ai.dame.business.domain.ColorTest"`
 Expected: PASS — 3 tests pass.
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add settings.gradle build.gradle business/build.gradle gradlew gradlew.bat gradle/ \
@@ -178,7 +183,7 @@ git commit -m "feat(business): bootstrap module and add Color domain enum"
 - Consumes: nothing.
 - Produces: `record Square(int row, int column)` with `static Square of(int, int)` and `boolean isPlayable()`. Out-of-bounds coordinates throw `IllegalArgumentException`. Used by `Board`.
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 `business/src/test/java/ai/dame/business/domain/SquareTest.java`:
 ```java
@@ -218,12 +223,12 @@ class SquareTest {
 }
 ```
 
-- [ ] **Step 2: Run the test to verify it fails**
+- [x] **Step 2: Run the test to verify it fails**
 
 Run: `./gradlew :business:test --tests "ai.dame.business.domain.SquareTest"`
 Expected: FAIL — compilation error, `Square` does not exist.
 
-- [ ] **Step 3: Write the minimal implementation**
+- [x] **Step 3: Write the minimal implementation**
 
 `business/src/main/java/ai/dame/business/domain/Square.java`:
 ```java
@@ -258,12 +263,12 @@ public record Square(int row, int column) {
 }
 ```
 
-- [ ] **Step 4: Run the test to verify it passes**
+- [x] **Step 4: Run the test to verify it passes**
 
 Run: `./gradlew :business:test --tests "ai.dame.business.domain.SquareTest"`
 Expected: PASS — 4 tests pass.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add business/src/main/java/ai/dame/business/domain/Square.java \
@@ -284,7 +289,7 @@ git commit -m "feat(business): add Square coordinate with playability and bounds
 - Consumes: `Color` (Task 1).
 - Produces: `enum Rank { MAN, KING }`; `record Piece(Color color, Rank rank)` with `static Piece man(Color)`, `static Piece king(Color)`, and `boolean isKing()`. Used by `Board`.
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 `business/src/test/java/ai/dame/business/domain/PieceTest.java`:
 ```java
@@ -321,12 +326,12 @@ class PieceTest {
 }
 ```
 
-- [ ] **Step 2: Run the test to verify it fails**
+- [x] **Step 2: Run the test to verify it fails**
 
 Run: `./gradlew :business:test --tests "ai.dame.business.domain.PieceTest"`
 Expected: FAIL — compilation error, `Rank`/`Piece` do not exist.
 
-- [ ] **Step 3: Write the minimal implementation**
+- [x] **Step 3: Write the minimal implementation**
 
 `business/src/main/java/ai/dame/business/domain/Rank.java`:
 ```java
@@ -367,12 +372,12 @@ public record Piece(Color color, Rank rank) {
 }
 ```
 
-- [ ] **Step 4: Run the test to verify it passes**
+- [x] **Step 4: Run the test to verify it passes**
 
 Run: `./gradlew :business:test --tests "ai.dame.business.domain.PieceTest"`
 Expected: PASS — 3 tests pass.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add business/src/main/java/ai/dame/business/domain/Rank.java \
@@ -393,7 +398,7 @@ git commit -m "feat(business): add Rank and Piece domain types"
 - Consumes: `Square` (Task 2), `Piece` + `Color` (Tasks 1, 3).
 - Produces: `final class Board` with `static Board of(Map<Square, Piece>)` (rejects pieces on non-playable squares), `static Board empty()`, `Optional<Piece> pieceAt(Square)`, `boolean isEmpty(Square)`, `long pieceCount(Color)`, `Map<Square, Piece> pieces()` (unmodifiable). `initialPosition()` is added in Task 5.
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 `business/src/test/java/ai/dame/business/domain/BoardTest.java`:
 ```java
@@ -449,12 +454,12 @@ class BoardTest {
 }
 ```
 
-- [ ] **Step 2: Run the test to verify it fails**
+- [x] **Step 2: Run the test to verify it fails**
 
 Run: `./gradlew :business:test --tests "ai.dame.business.domain.BoardTest"`
 Expected: FAIL — compilation error, `Board` does not exist.
 
-- [ ] **Step 3: Write the minimal implementation**
+- [x] **Step 3: Write the minimal implementation**
 
 `business/src/main/java/ai/dame/business/domain/Board.java`:
 ```java
@@ -514,12 +519,12 @@ public final class Board {
 }
 ```
 
-- [ ] **Step 4: Run the test to verify it passes**
+- [x] **Step 4: Run the test to verify it passes**
 
 Run: `./gradlew :business:test --tests "ai.dame.business.domain.BoardTest"`
 Expected: PASS — 5 tests pass.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add business/src/main/java/ai/dame/business/domain/Board.java \
@@ -539,7 +544,7 @@ git commit -m "feat(business): add immutable Board with placement validation and
 - Consumes: everything from Task 4.
 - Produces: `static Board initialPosition()` — 12 `MAN` per side: Black on playable squares of rows 0–2, White on rows 5–7; rows 3–4 empty. Used by `GameState.initial()`.
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 `business/src/test/java/ai/dame/business/domain/BoardInitialPositionTest.java`:
 ```java
@@ -588,12 +593,12 @@ class BoardInitialPositionTest {
 }
 ```
 
-- [ ] **Step 2: Run the test to verify it fails**
+- [x] **Step 2: Run the test to verify it fails**
 
 Run: `./gradlew :business:test --tests "ai.dame.business.domain.BoardInitialPositionTest"`
 Expected: FAIL — compilation error, `Board.initialPosition` does not exist.
 
-- [ ] **Step 3: Write the minimal implementation**
+- [x] **Step 3: Write the minimal implementation**
 
 Add this method to `Board` (and add `import ai.dame...` is unnecessary — same package). Insert after `empty()`:
 ```java
@@ -620,12 +625,12 @@ Add this method to `Board` (and add `import ai.dame...` is unnecessary — same 
     }
 ```
 
-- [ ] **Step 4: Run the test to verify it passes**
+- [x] **Step 4: Run the test to verify it passes**
 
 Run: `./gradlew :business:test --tests "ai.dame.business.domain.BoardInitialPositionTest"`
 Expected: PASS — 5 tests pass.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add business/src/main/java/ai/dame/business/domain/Board.java \
@@ -645,7 +650,7 @@ git commit -m "feat(business): add standard German Dame starting position"
 - Consumes: `Board` (Tasks 4–5), `Color` (Task 1).
 - Produces: `record GameState(Board board, Color playerToMove)` with `static GameState initial()` returning the initial position with `WHITE` to move.
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 `business/src/test/java/ai/dame/business/domain/GameStateTest.java`:
 ```java
@@ -671,12 +676,12 @@ class GameStateTest {
 }
 ```
 
-- [ ] **Step 2: Run the test to verify it fails**
+- [x] **Step 2: Run the test to verify it fails**
 
 Run: `./gradlew :business:test --tests "ai.dame.business.domain.GameStateTest"`
 Expected: FAIL — compilation error, `GameState` does not exist.
 
-- [ ] **Step 3: Write the minimal implementation**
+- [x] **Step 3: Write the minimal implementation**
 
 `business/src/main/java/ai/dame/business/domain/GameState.java`:
 ```java
@@ -692,12 +697,12 @@ public record GameState(Board board, Color playerToMove) {
 }
 ```
 
-- [ ] **Step 4: Run the full test suite to verify everything passes**
+- [x] **Step 4: Run the full test suite to verify everything passes**
 
 Run: `./gradlew :business:test`
 Expected: PASS — all tests across all test classes pass.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add business/src/main/java/ai/dame/business/domain/GameState.java \
@@ -717,7 +722,7 @@ git commit -m "feat(business): add GameState with initial game snapshot"
 **Interfaces:**
 - Consumes: all domain types. Produces: documentation only (no code).
 
-- [ ] **Step 1: Write the glossary**
+- [x] **Step 1: Write the glossary**
 
 `docs/glossar.md`:
 ```markdown
@@ -736,7 +741,7 @@ git commit -m "feat(business): add GameState with initial game snapshot"
 | Mandatory capture | Schlagzwang | A capture must be taken when available (rule; not yet implemented). |
 ```
 
-- [ ] **Step 2: Write the technical doc with a class diagram**
+- [x] **Step 2: Write the technical doc with a class diagram**
 
 `docs/tech/domain-model.md`:
 ```markdown
@@ -812,7 +817,7 @@ Move generation, mandatory-capture logic, multi-jump, promotion, and win detecti
 deferred to later increments.
 ```
 
-- [ ] **Step 3: Write the handbook entry**
+- [x] **Step 3: Write the handbook entry**
 
 `docs/handbook/the-game.md`:
 ```markdown
@@ -829,7 +834,7 @@ dame-ai is German Draughts (Deutsches Damespiel) for two online players.
 - White moves first. You win when your opponent has no legal move left.
 ```
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add docs/glossar.md docs/tech/domain-model.md docs/handbook/the-game.md
@@ -840,16 +845,16 @@ git commit -m "docs: document domain model, glossary, and game rules"
 
 ### Task 8: Finalize the iteration
 
-- [ ] **Step 1: Run the full build and test suite**
+- [x] **Step 1: Run the full build and test suite**
 
 Run: `./gradlew build`
 Expected: BUILD SUCCESSFUL; all `:business` tests pass.
 
-- [ ] **Step 2: Mark this plan finished**
+- [x] **Step 2: Mark this plan finished**
 
 Add a line at the top of this file under the title: `**Status: DONE**`, and verify every checkbox above is checked.
 
-- [ ] **Step 3: Request review**
+- [x] **Step 3: Request review**
 
 Per CLAUDE.md Definition of Done, request a review (superpowers:requesting-code-review) covering: no cyclic dependencies, glossary-aligned class names, correct packages, class size, clean-architecture adherence, test coverage, and that docs are updated.
 
