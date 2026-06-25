@@ -40,4 +40,23 @@ class BoardInitialPositionTest {
         Board board = Board.initialPosition();
         board.pieces().values().forEach(piece -> assertEquals(Rank.MAN, piece.rank()));
     }
+
+    @Test
+    void everyPlayableSquareMatchesTheStandardLayout() {
+        Board board = Board.initialPosition();
+        for (int row = 0; row < 8; row++) {
+            for (int column = 0; column < 8; column++) {
+                Square square = Square.of(row, column);
+                if (square.isPlayable() && row <= 2) {
+                    assertEquals(Piece.man(Color.BLACK), board.pieceAt(square).orElseThrow(),
+                            "expected Black man at " + square);
+                } else if (square.isPlayable() && row >= 5) {
+                    assertEquals(Piece.man(Color.WHITE), board.pieceAt(square).orElseThrow(),
+                            "expected White man at " + square);
+                } else {
+                    assertTrue(board.isEmpty(square), "expected empty at " + square);
+                }
+            }
+        }
+    }
 }
