@@ -32,6 +32,28 @@ public final class Board {
         return new Board(Map.of());
     }
 
+    /**
+     * Builds the standard German Dame starting position: 12 men per side on the dark squares
+     * of rows 0-2 (Black) and rows 5-7 (White). Rows 3-4 are empty.
+     */
+    public static Board initialPosition() {
+        Map<Square, Piece> placement = new HashMap<>();
+        for (int row = 0; row < 8; row++) {
+            for (int column = 0; column < 8; column++) {
+                Square square = Square.of(row, column);
+                if (!square.isPlayable()) {
+                    continue;
+                }
+                if (row <= 2) {
+                    placement.put(square, Piece.man(Color.BLACK));
+                } else if (row >= 5) {
+                    placement.put(square, Piece.man(Color.WHITE));
+                }
+            }
+        }
+        return Board.of(placement);
+    }
+
     /** Returns the piece on the given square, or empty if it is unoccupied. */
     public Optional<Piece> pieceAt(Square square) {
         return Optional.ofNullable(pieces.get(square));
