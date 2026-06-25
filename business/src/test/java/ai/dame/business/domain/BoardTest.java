@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.HashMap;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 
@@ -46,5 +47,14 @@ class BoardTest {
         Board board = Board.empty();
         assertThrows(UnsupportedOperationException.class,
                 () -> board.pieces().put(Square.of(7, 0), Piece.man(Color.WHITE)));
+    }
+
+    @Test
+    void boardIsImmutableToCallerMutation() {
+        Map<Square, Piece> map = new HashMap<>();
+        map.put(Square.of(7, 0), Piece.man(Color.WHITE));
+        Board board = Board.of(map);
+        map.clear();
+        assertEquals(1, board.pieceCount(Color.WHITE));
     }
 }
